@@ -1,0 +1,57 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install and sync web files into the Android project
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk FitRoom3D-test.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitRoom3D-test-apk
+          path: FitRoom3D-test.apk
+
+      # Always keep the newest test build on one "latest" release page,
+      # so it can be downloaded straight from a phone.
+      - name: Publish to the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest FitRoom3D-test.apk --prerelease \
+            --title "테스트 버전 (자동 빌드)" \
+            --notes "커밋 ${GITHUB_SHA::7} 에서 자동으로 만든 테스트용 설치 파일입니다."
