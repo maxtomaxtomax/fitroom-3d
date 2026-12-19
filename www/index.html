@@ -2,100 +2,27 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>가구 배치 3D 미리보기</title>
-<meta name="claude:search" content="방의 가로, 세로, 높이를 입력하고 방 사진을 올리면 3D 방이 만들어지고, 가구 사진과 크기를 넣으면 모양과 색이 반영된 3D 가구를 끌어서 배치하는 웹앱 시제품입니다. 상품 상세정보 글에서 치수를 자동 인식하고, 겹침과 방 밖으로 나감을 빨간색으로 알려줍니다. 한국어와 영어를 지원하고, 무료는 광고, 구독하면 광고 제거 구조의 데모입니다. 인테리어 시뮬레이터, 가구 배치 도우미와 비슷합니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--pale:light-dark(#eef2ff,#131a31);--line:light-dark(#d5dcf2,#2a3456);--co:light-dark(#1240e0,#5b80ff);--mute:light-dark(#566079,#9aa5c4);--warn:#d6122e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
-header{background:#1240e0;color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
-header h1{margin:0;font-size:22px;line-height:1.05}
-header small{opacity:.8;font-size:13px}
-header .sp{flex:1}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--co);outline-offset:1px}
-button.pri{background:var(--co);border-color:var(--co);color:#fff;font-weight:700}
-header button{background:#fff;color:#1240e0;border:0;font-weight:700}
-#langBtn{background:transparent;color:#fff;border:1px solid #fff8}
-header button,header h1{white-space:nowrap}
-@media(max-width:600px){header small{display:none}header{gap:8px}header button{padding:0 10px}}
-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100dvh - 64px);min-height:520px}
-#stage{position:relative;background:var(--pale);overflow:hidden;touch-action:none}
-#cv{display:block;width:100%;height:100%}
-.tools{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-.tools button{pointer-events:auto;background:var(--bg);box-shadow:0 1px 3px #0002}
-.tools button.on{background:var(--co);color:#fff;border-color:var(--co)}
-#chip{position:absolute;left:12px;bottom:12px;right:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:none;box-shadow:0 2px 8px #0002}
-#chip b{font-size:16px}
-#chip .bad{color:var(--warn);font-weight:700}
-#ad{position:absolute;left:0;right:0;bottom:0;height:50px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff8d6;color:#5a4a00;font-size:14px;border-top:1px solid #e8d98a}
-#ad span{background:#5a4a00;color:#fff;border-radius:4px;padding:0 6px;font-size:13px}
-#stage.ads #chip{bottom:62px}
-#ad[hidden]{display:none}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
-aside{border-left:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-.tabs button{border:0;border-radius:0;border-bottom:3px solid transparent;font-size:14px;padding:0 4px}
-.tabs button.on{border-bottom-color:var(--co);color:var(--co);font-weight:700}
-.pane{padding:16px;display:none}
-.pane.on{display:block}
-.pane h2{font-size:20px;margin:0 0 4px}
-.hint{color:var(--mute);font-size:14px;margin:0 0 14px}
-label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
-input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-input[type=color]{height:44px;padding:4px}
-input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin-right:6px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.row3 label,.row2 label{margin-top:8px}
-.go{width:100%;margin-top:16px}
-.drop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:10px;padding:10px;margin-top:4px}
-.drop img{width:72px;height:72px;object-fit:cover;border-radius:6px;background:var(--pale)}
-.drop input{border:0;padding:0}
-.note{background:var(--pale);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
-.note.err{color:var(--warn)}
-ul.items{list-style:none;margin:0;padding:0}
-ul.items li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}
-ul.items li.sel{background:var(--pale)}
-ul.items .sw{width:28px;height:28px;border-radius:6px;flex:none;border:1px solid var(--line);background-size:cover;background-position:center}
-ul.items .tx{flex:1;font-size:14px}
-ul.items .st{font-size:13px;font-weight:700}
-.ok{color:#178a3d}.bad{color:var(--warn)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw}
-#toast.on{opacity:1}
-#modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:10;padding:16px}
-#modal[hidden]{display:none}
-.card{background:var(--bg);border-radius:14px;max-width:440px;width:100%;overflow:hidden}
-.card .top{background:#1240e0;color:#fff;padding:18px 20px}
-.card .top h2{margin:0;font-size:26px;line-height:1.1}
-.card .body{padding:16px 20px 20px}
-.card ul{padding-left:18px;margin:8px 0 14px}
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.plan{border:2px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.plan.best{border-color:var(--co)}
-.plan .num{font-size:22px;font-weight:700}
-.small{font-size:13px;color:var(--mute)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}#stage{height:58vh;min-height:340px}aside{border-left:0;border-top:1px solid var(--line)}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FitRoom 3D</title>
+<meta name="claude:search" content="방 크기와 사진으로 3D 방을 만들고, 가구 사진·치수나 쇼핑몰 링크로 가구를 넣어 끌어서 배치하는 앱입니다. 문·창문, 커튼·러그, 바닥재를 꾸미고, 통로 폭·문 열림·현관과 엘리베이터 배송 통과를 검사하며, 평면도를 이미지로 공유하고 도면 사진에 축척을 맞출 수 있습니다. 인테리어 시뮬레이터, 가구 배치 앱, 3D 방꾸미기와 비슷합니다.">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header><h1>FitRoom 3D</h1><small>가칭 · 시제품</small><span class="sp"></span><button id="langBtn" type="button" aria-label="Language">EN</button><button id="proBtn" type="button">광고 제거</button></header>
+<header>
+<h1>FitRoom 3D</h1>
+<select id="roomSel" aria-label="방 선택"></select>
+<span class="sp"></span>
+<button id="langBtn" type="button" aria-label="Language">EN</button>
+<button id="proBtn" type="button">광고 제거</button>
+</header>
 <main>
 <section id="stage">
 <canvas id="cv"></canvas>
 <div class="tools">
 <button id="v3d" class="on" type="button">3D 보기</button>
-<button id="vtop" type="button">조감도(위에서)</button>
-<button id="rl" type="button">↺ 90°</button>
-<button id="rr" type="button">↻ 90°</button>
-<button id="dup" type="button">복제</button>
-<button id="del" type="button">삭제</button>
+<button id="vtop" type="button">위에서 보기</button>
+<button id="vplan" type="button">평면도</button>
+<button id="undo" type="button" aria-label="되돌리기">↶ 되돌리기</button>
 </div>
 <div id="chip"></div>
 <div id="ad"><span>광고</span> 광고 배너 자리 (예시) · 구독하면 사라져요</div>
@@ -105,33 +32,56 @@ ul.items .st{font-size:13px;font-weight:700}
 <nav class="tabs">
 <button data-t="room" class="on" type="button">방</button>
 <button data-t="add" type="button">가구 추가</button>
-<button data-t="url" type="button">URL로 추가</button>
-<button data-t="list" type="button">배치 목록</button>
+<button data-t="url" type="button">링크로 추가</button>
+<button data-t="check" type="button">검사</button>
+<button data-t="lib" type="button">내 가구</button>
 </nav>
 
 <div class="pane on" id="p-room">
-<h2>내 방 만들기</h2>
-<p class="hint">줄자로 잰 방 크기를 cm 단위로 넣으세요. 방 사진을 올리면 바닥색과 벽색을 사진에서 가져오고, 뒷벽에 사진을 붙여 보여 줍니다.</p>
+<div class="rowbtn"><button id="roomNew" type="button">+ 새 방</button><button id="roomRen" type="button">이름 바꾸기</button><button id="roomDel" type="button">이 방 삭제</button></div>
+<div id="roomName" class="inline" hidden><input id="roomNameIn" type="text" maxlength="30"><button id="roomNameOk" class="pri" type="button">확인</button></div>
+<h2>방 크기</h2>
+<p class="hint">줄자로 잰 방 크기를 cm로 넣으세요.</p>
 <div class="row3">
 <div><label for="rw">가로 (cm)</label><input id="rw" type="number" inputmode="numeric" min="50" max="3000"></div>
 <div><label for="rd">세로 (cm)</label><input id="rd" type="number" inputmode="numeric" min="50" max="3000"></div>
 <div><label for="rh">높이 (cm)</label><input id="rh" type="number" inputmode="numeric" min="150" max="600"></div>
 </div>
+<h2>바닥과 벽</h2>
+<div class="row2">
+<div><label for="rfm">바닥재</label><select id="rfm"></select></div>
+<div><label for="rf">바닥 색</label><input id="rf" type="color"></div>
+</div>
+<label for="rc">벽 색</label><input id="rc" type="color">
 <label for="rp">방 사진 (선택)</label>
 <div class="drop"><img id="rpi" alt=""><input id="rp" type="file" accept="image/*"></div>
-<label><input id="rshow" type="checkbox">뒷벽에 방 사진 표시</label>
-<div class="row2">
-<div><label for="rf">바닥 색</label><input id="rf" type="color"></div>
-<div><label for="rc">벽 색</label><input id="rc" type="color"></div>
+<label class="chk"><input id="rshow" type="checkbox">뒷벽에 방 사진 표시</label>
+
+<h2>문과 창문</h2>
+<div class="rowbtn"><button id="addDoor" type="button">+ 문</button><button id="addWin" type="button">+ 창문</button></div>
+<ul id="opens" class="items"></ul>
+
+<h2>도면 사진 불러오기</h2>
+<p class="hint">부동산 앱에서 본 도면을 캡처해서 올리고, 길이를 아는 벽 하나로 축척을 맞추세요.</p>
+<div class="drop"><img id="pli" alt=""><input id="plf" type="file" accept="image/*"></div>
+<div id="planCtl" hidden>
+<div class="rowbtn"><button id="calib" type="button">축척 맞추기</button><button id="planDel" type="button">도면 지우기</button></div>
+<div id="calibBox" class="inline" hidden><input id="calibLen" type="number" inputmode="numeric" placeholder="두 점 사이 실제 길이 (cm)"><button id="calibOk" class="pri" type="button">적용</button></div>
+<div class="row3">
+<div><label for="plx">좌우 이동</label><input id="plx" type="range" min="-500" max="500"></div>
+<div><label for="plz">앞뒤 이동</label><input id="plz" type="range" min="-500" max="500"></div>
+<div><label for="plo">진하기</label><input id="plo" type="range" min="10" max="100"></div>
 </div>
-<p class="note">회전: 한 손가락(마우스 왼쪽) 드래그 · 확대: 두 손가락(휠) · 가구 이동: 가구를 눌러서 끌기 · 가구 돌리기: 모서리의 파란 손잡이를 끌기. 키보드는 방향키 1cm, Shift+방향키 10cm, R 회전, Delete 삭제.</p>
+</div>
+<p class="note">조작: 한 손가락 드래그로 둘러보기, 두 손가락으로 확대. 가구는 눌러서 끌면 옮겨지고, 모서리의 파란 손잡이를 끌면 돌아가요.</p>
 </div>
 
 <div class="pane" id="p-add">
 <h2>가구 추가</h2>
-<p class="hint">살 가구의 사진을 찍어 올리고 상품에 적힌 크기를 넣으세요. 사진에서 가구 색을 자동으로 뽑습니다.</p>
+<p class="hint">살 가구의 사진을 올리고 상품에 적힌 크기를 넣으세요. 사진 배경을 지우고 색을 뽑아요.</p>
 <label for="fp">가구 사진</label>
 <div class="drop"><img id="fpi" alt=""><input id="fp" type="file" accept="image/*"></div>
+<label class="chk"><input id="fbg" type="checkbox" checked>사진 배경 자동으로 지우기</label>
 <label for="fn">이름</label><input id="fn" type="text" placeholder="예: 4인 패브릭 소파">
 <label for="ft">종류 (3D 모양)</label><select id="ft"></select>
 <div class="row3">
@@ -141,39 +91,80 @@ ul.items .st{font-size:13px;font-weight:700}
 </div>
 <div class="row2">
 <div><label for="fc">색상 (사진에서 자동)</label><input id="fc" type="color" value="#8a6a4a"></div>
-<div><label for="ftex" style="margin-top:38px"><input id="ftex" type="checkbox" checked>사진을 앞면에 입히기</label></div>
+<div><label class="chk" style="margin-top:34px"><input id="ftex" type="checkbox" checked>사진을 앞면에 입히기</label></div>
 </div>
-<p class="small">사진 입히기는 박스형·수납장에 적용됩니다. 소파·침대 등은 사진 색으로 칠합니다.</p>
+<input id="flink" type="hidden">
 <button id="addBtn" class="pri go" type="button">3D 방에 추가</button>
 <button id="aiBtn" class="go" type="button">AI 실물 3D로 만들기 (구독자 월 5개)</button>
 <p id="addMsg" class="note" hidden></p>
 </div>
 
 <div class="pane" id="p-url">
-<h2>상품 링크로 추가</h2>
-<p class="hint">쇼핑몰 상품 주소를 넣으면 상품명, 대표 사진, 치수(가로×깊이×높이)를 찾아 가구로 만듭니다.</p>
-<label for="uu">상품 페이지 주소</label><input id="uu" type="url" placeholder="https://...">
-<label for="ut">상세정보의 사이즈 글 (시제품에서는 붙여넣기 필요)</label>
-<textarea id="ut" rows="5" placeholder="예: 모던 패브릭 3인 소파&#10;사이즈: W2100 x D900 x H850 mm"></textarea>
-<button id="urlBtn" class="pri go" type="button">치수 인식하기</button>
+<h2>쇼핑몰 링크로 추가</h2>
+<p class="hint">쿠팡, 네이버, 오늘의집, 이케아 등 어디서 고른 가구든 상품 링크를 붙여넣으세요. 상품명, 사진, 치수를 찾아 가구로 만들어요.</p>
+<label for="uu">상품 링크</label><input id="uu" type="url" placeholder="https://...">
+<button id="urlGo" class="pri go" type="button">링크에서 가져오기</button>
+<details id="pasteBox"><summary>치수를 못 찾으면: 상세정보 글 붙여넣기</summary>
+<textarea id="ut" rows="4" placeholder="예: 모던 패브릭 3인 소파&#10;사이즈: W2100 x D900 x H850 mm"></textarea>
+<button id="urlBtn" class="go" type="button">글에서 치수 찾기</button>
+</details>
 <p id="urlMsg" class="note" hidden></p>
-<p class="note">이 시제품은 브라우저 보안상 다른 쇼핑몰 페이지를 직접 읽을 수 없어, 상세정보 글을 붙여넣으면 같은 인식기로 치수를 뽑습니다. 정식 앱에서는 폰이 주소만으로 페이지를 직접 읽어 같은 과정을 자동으로 합니다.</p>
+<p class="note">링크 읽기는 폰 안에서 직접 해요. 내 정보나 링크가 서버로 보내지지 않아요.</p>
 </div>
 
-<div class="pane" id="p-list">
-<h2>배치 목록</h2>
-<p class="hint" id="cnt"></p>
+<div class="pane" id="p-check">
+<h2>들어가나요?</h2>
+<div id="sum" class="sum"></div>
 <ul class="items" id="items"></ul>
-<button id="reset" class="go" type="button">전체 초기화</button>
+<div id="edit" hidden>
+<h2>선택한 가구</h2>
+<label for="en">이름</label><input id="en" type="text">
+<div class="row3">
+<div><label for="ew">가로 (cm)</label><input id="ew" type="number" inputmode="decimal"></div>
+<div><label for="ed">깊이 (cm)</label><input id="ed" type="number" inputmode="decimal"></div>
+<div><label for="eh">높이 (cm)</label><input id="eh" type="number" inputmode="decimal"></div>
+</div>
+<div class="row2">
+<div><label for="et">종류</label><select id="et"></select></div>
+<div><label for="ec">색</label><input id="ec" type="color"></div>
+</div>
+<div class="rowbtn"><button id="eRl" type="button">↺ 90°</button><button id="eRr" type="button">↻ 90°</button><button id="eDup" type="button">복제</button><button id="eLib" type="button">내 가구에 저장</button><button id="eDel" type="button">삭제</button></div>
+<a id="eLink" class="small" hidden target="_blank" rel="noopener">상품 페이지 열기</a>
+</div>
+<h2>배송 경로</h2>
+<p class="hint">현관문과 엘리베이터 크기를 넣으면 가구가 들어올 수 있는지 알려 드려요.</p>
+<div class="row2">
+<div><label for="dw">현관문 폭 (cm)</label><input id="dw" type="number" inputmode="numeric"></div>
+<div><label for="dh">현관문 높이 (cm)</label><input id="dh" type="number" inputmode="numeric"></div>
+</div>
+<label class="chk"><input id="lift" type="checkbox">엘리베이터로 옮겨요</label>
+<div id="liftBox" class="row3">
+<div><label for="lw">문 폭</label><input id="lw" type="number" inputmode="numeric"></div>
+<div><label for="lh">문 높이</label><input id="lh" type="number" inputmode="numeric"></div>
+<div><label for="ld">안쪽 깊이</label><input id="ld" type="number" inputmode="numeric"></div>
+</div>
+<button id="clearAll" class="go" type="button">이 방 가구 모두 지우기</button>
+</div>
+
+<div class="pane" id="p-lib">
+<h2>내 가구 보관함</h2>
+<p class="hint">지금 쓰는 가구를 저장해 두고 새 집 방에 그대로 놓아 보세요. 이사 준비에 좋아요.</p>
+<button id="libAll" class="go" type="button">이 방 가구 전부 보관함에 담기</button>
+<ul class="items" id="libList"></ul>
 </div>
 </aside>
 </main>
+
+<div id="planView" hidden>
+<div class="pv-top"><b>평면도</b><span class="sp"></span><button id="pvShare" class="pri" type="button">이미지로 공유</button><button id="pvClose" type="button">닫기</button></div>
+<canvas id="pv"></canvas>
+</div>
 
 <div id="modal" hidden>
 <div class="card" role="dialog" aria-modal="true" aria-labelledby="mt">
 <div class="top"><h2 id="mt">구독하고 광고 없이 쓰기</h2><div id="mwhy">무료 버전은 광고와 함께 모든 배치 기능을 쓸 수 있어요.</div></div>
 <div class="body">
-<ul><li>광고 완전 제거</li><li>AI 실물 3D 가구 만들기 (월 5개)</li><li>방 여러 개 저장 (거실, 안방, 새 집)</li><li>배치도 이미지 저장·공유</li></ul>
+<ul><li>광고 완전 제거</li><li>AI 실물 3D 가구 만들기 (월 5개)</li><li>체험 끝나기 하루 전 알림, 해지는 버튼 한 번</li></ul>
 <div class="plans">
 <div class="plan"><div>월간</div><div class="num">3,900원</div><div class="small">매월 자동 결제</div></div>
 <div class="plan best"><div>연간 (38% 할인)</div><div class="num">29,000원</div><div class="small">1년마다 자동 결제</div></div>
@@ -187,472 +178,8 @@ ul.items .st{font-size:13px;font-weight:700}
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script>
-{
-const $ = i => document.getElementById(i);
-const KEY = 'fitroom-v1', FREE = 5;
-const EN = {
-'가칭 · 시제품':'Working title · prototype','광고 제거':'Remove ads','구독 중':'Subscribed','3D 보기':'3D view','조감도(위에서)':'Top view','복제':'Duplicate','삭제':'Delete',
-'3D 엔진 불러오는 중…':'Loading 3D engine…','광고':'Ad','광고 배너 자리 (예시) · 구독하면 사라져요':'Ad banner (sample) · disappears with a subscription',
-'방':'Room','가구 추가':'Add furniture','URL로 추가':'From link','배치 목록':'Placed items','내 방 만들기':'Build your room',
-'줄자로 잰 방 크기를 cm 단위로 넣으세요. 방 사진을 올리면 바닥색과 벽색을 사진에서 가져오고, 뒷벽에 사진을 붙여 보여 줍니다.':'Enter the room size you measured, in cm. Add a photo of the room and the floor and wall colours are taken from it, and the photo is shown on the back wall.',
-'가로 (cm)':'Width (cm)','세로 (cm)':'Length (cm)','높이 (cm)':'Height (cm)','깊이 (cm)':'Depth (cm)','방 사진 (선택)':'Room photo (optional)','뒷벽에 방 사진 표시':'Show room photo on back wall','바닥 색':'Floor colour','벽 색':'Wall colour',
-'회전: 한 손가락(마우스 왼쪽) 드래그 · 확대: 두 손가락(휠) · 가구 이동: 가구를 눌러서 끌기 · 가구 돌리기: 모서리의 파란 손잡이를 끌기. 키보드는 방향키 1cm, Shift+방향키 10cm, R 회전, Delete 삭제.':'Rotate: drag with one finger (left mouse) · Zoom: pinch (wheel) · Move furniture: press and drag it · Turn furniture: drag the blue handle at its corner. Keyboard: arrows 1 cm, Shift+arrows 10 cm, R rotate, Delete remove.',
-'살 가구의 사진을 찍어 올리고 상품에 적힌 크기를 넣으세요. 사진에서 가구 색을 자동으로 뽑습니다.':'Take or upload a photo of the furniture you want to buy and enter the size from the listing. The colour is picked from the photo automatically.',
-'가구 사진':'Furniture photo','이름':'Name','종류 (3D 모양)':'Type (3D shape)','색상 (사진에서 자동)':'Colour (auto from photo)','사진을 앞면에 입히기':'Put photo on the front',
-'사진 입히기는 박스형·수납장에 적용됩니다. 소파·침대 등은 사진 색으로 칠합니다.':'The photo is applied to box and cabinet shapes. Sofas, beds and others are painted in the photo colour.',
-'3D 방에 추가':'Add to 3D room','AI 실물 3D로 만들기 (구독자 월 5개)':'Make a lifelike AI 3D model (subscribers, 5 a month)',
-'상품 링크로 추가':'Add from a product link','쇼핑몰 상품 주소를 넣으면 상품명, 대표 사진, 치수(가로×깊이×높이)를 찾아 가구로 만듭니다.':'Paste a shop product link and the name, main photo and size (width × depth × height) are found and turned into furniture.',
-'상품 페이지 주소':'Product page link','상세정보의 사이즈 글 (시제품에서는 붙여넣기 필요)':'Size text from the listing (paste it in this prototype)','치수 인식하기':'Read the size',
-'이 시제품은 브라우저 보안상 다른 쇼핑몰 페이지를 직접 읽을 수 없어, 상세정보 글을 붙여넣으면 같은 인식기로 치수를 뽑습니다. 정식 앱에서는 폰이 주소만으로 페이지를 직접 읽어 같은 과정을 자동으로 합니다.':'Browser security stops this prototype from opening shop pages, so paste the size text and the same reader picks out the size. The real app reads the page from the link alone, on the phone.',
-'전체 초기화':'Reset everything','한 번 더 누르면 초기화됩니다':'Press again to reset',
-'구독하고 광고 없이 쓰기':'Subscribe and go ad-free','무료 버전은 광고와 함께 모든 배치 기능을 쓸 수 있어요.':'The free version has every layout feature, with ads.',
-'광고 완전 제거':'No ads at all','AI 실물 3D 가구 만들기 (월 5개)':'Lifelike AI 3D furniture (5 a month)','방 여러 개 저장 (거실, 안방, 새 집)':'Save several rooms (living room, bedroom, new home)','배치도 이미지 저장·공유':'Save and share layout images',
-'월간':'Monthly','3,900원':'$2.99','매월 자동 결제':'Renews monthly','연간 (38% 할인)':'Yearly (44% off)','29,000원':'$19.99','1년마다 자동 결제':'Renews yearly',
-'가격은 예시입니다. 시제품이라 실제 결제는 일어나지 않으며, 정식 앱은 App Store·Google Play 인앱결제로 연결됩니다.':'Prices are samples. This prototype never charges; the real app uses App Store and Google Play in-app purchase.',
-'닫기':'Close','데모로 구독 켜기':'Turn on demo subscription',
-'예: 4인 패브릭 소파':'e.g. 4-seat fabric sofa','예: 모던 패브릭 3인 소파\n사이즈: W2100 x D900 x H850 mm':'e.g. Modern fabric 3-seat sofa\nSize: W2100 x D900 x H850 mm',
-'박스형 (가전·기타)':'Box (appliance, other)','소파':'Sofa','침대':'Bed','테이블·식탁':'Table','책상':'Desk','의자':'Chair','수납장·서랍장':'Cabinet / drawers','책장·선반':'Bookcase / shelf',
-'3인 소파 (예시)':'3-seat sofa (sample)','거실 테이블 (예시)':'Coffee table (sample)','수납장 (예시)':'Cabinet (sample)',
-'배치 가능':'Fits','방 밖으로 나감':'Outside the room','다른 가구와 겹침':'Overlaps another item','천장보다 높음':'Taller than ceiling',
-'가로':'Width','세로':'Length','높이':'Height',
-'먼저 가구를 눌러 선택하세요':'Tap a piece of furniture first','삭제했어요':'Removed','사진에서 바닥색과 벽색을 가져왔어요':'Floor and wall colours taken from the photo','사진을 읽지 못했어요':'Could not read the photo',
-'아직 가구가 없어요. 가구 추가 탭에서 넣어 보세요.':'No furniture yet. Add some in the Add furniture tab.',
-'가로, 깊이, 높이를 5~1000cm 사이로 넣어 주세요.':'Enter width, depth and height between 5 and 1000 cm.',
-'방 가운데에 놓았어요. 3D 화면에서 끌어서 옮기고 ↺↻로 돌려 보세요.':'Placed in the middle of the room. Drag it in the 3D view and turn it with ↺ ↻.',
-'시제품에서는 주소만으로 쇼핑몰 페이지를 열 수 없어요. 상품 상세정보의 사이즈 글을 아래 칸에 붙여넣어 주세요.':'This prototype cannot open shop pages from a link. Paste the size text from the listing into the box below.',
-'상품 주소나 사이즈 글을 넣어 주세요.':'Enter a product link or size text.',
-'치수를 찾지 못했어요. "W1200 x D600 x H750" 또는 "가로 120 세로 60 높이 75cm" 같은 글이 있는지 확인해 주세요.':'No size found. Check the text has something like "W1200 x D600 x H750" or "Width 120 Depth 60 Height 75 cm".',
-'인식했어요':'Found','원래 단위':'unit','가구 추가 화면으로':'Go to Add furniture',
-'AI 실물 3D는 구독자 전용이에요. 월 5개까지 만들 수 있어요.':'Lifelike AI 3D is for subscribers, up to 5 a month.',
-'정식 앱에서는 사진을 AI 서버로 보내 실물 같은 3D를 만들어요. 시제품에서는 연결되지 않았어요.':'In the real app the photo goes to an AI server that builds a lifelike 3D model. Not connected in this prototype.',
-'이미 구독(데모) 중이에요.':'You already have the demo subscription.','구독(데모)이 켜졌어요. 광고가 사라졌어요. 실제 결제는 없습니다.':'Demo subscription on. Ads are gone. Nothing was charged.',
-'3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.':'Could not load the 3D engine. Check your connection and reload.'
-};
-let lang = 'ko';
-try { lang = localStorage.getItem('fitroom-lang') || ((navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en') } catch (e) { lang = (navigator.language || 'ko').startsWith('ko') ? 'ko' : 'en' }
-const T = k => lang === 'en' ? (EN[k] ?? k) : k;
-const orig = new Map();
-function translateDom() {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  for (let n; (n = w.nextNode());) {
-    if (n.parentNode.closest('script,#items,#chip,#addMsg,#urlMsg,#cnt,#toast')) continue;
-    if (!orig.has(n)) { if (!/[가-힣]|EN/.test(n.nodeValue)) continue; orig.set(n, n.nodeValue) }
-    const o = orig.get(n), k = o.trim(); n.nodeValue = o.replace(k, T(k));
-  }
-  for (const e of document.querySelectorAll('[placeholder]')) { e.dataset.ko ??= e.placeholder; e.placeholder = T(e.dataset.ko) }
-  document.documentElement.lang = lang;
-  document.title = lang === 'en' ? 'Furniture layout 3D preview' : '가구 배치 3D 미리보기';
-}
-const TYPES = {box:'박스형 (가전·기타)',sofa:'소파',bed:'침대',table:'테이블·식탁',desk:'책상',chair:'의자',cabinet:'수납장·서랍장',shelf:'책장·선반'};
-const DEF = {pro:false,room:{w:400,d:320,h:240,floor:'#b98d62',wall:'#eeebe4',photo:null,showPhoto:true},items:[
-  {id:'s1',name:'3인 소파 (예시)',type:'sofa',w:210,d:90,h:85,color:'#5b6b7a',x:0,z:-115,rot:0},
-  {id:'s2',name:'거실 테이블 (예시)',type:'table',w:110,d:55,h:42,color:'#a0703f',x:0,z:-5,rot:0},
-  {id:'s3',name:'수납장 (예시)',type:'cabinet',w:80,d:40,h:180,color:'#e3ddcf',x:-178,z:90,rot:90}]};
-let S, sel = null, pendingImg = null;
-const G = new Map(), status = new Map();
-const clone = o => JSON.parse(JSON.stringify(o));
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
-const find = id => S.items.find(i => i.id === id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600) };
-
-/* ---------- image helpers ---------- */
-function readImg(file, max) {
-  return new Promise((ok, no) => {
-    const r = new FileReader();
-    r.onload = () => { const im = new Image(); im.onload = () => {
-      const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
-      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      ok({url: c.toDataURL('image/jpeg', .85), canvas: c});
-    }; im.onerror = no; im.src = r.result };
-    r.onerror = no; r.readAsDataURL(file);
-  });
-}
-// dominant colour of a horizontal band of the picture (y0..y1 as fractions)
-function domColor(src, y0 = 0, y1 = 1, skipBg = false) {
-  const c = document.createElement('canvas'); c.width = c.height = 48;
-  const x = c.getContext('2d'); x.drawImage(src, 0, 0, 48, 48);
-  const p = x.getImageData(0, Math.floor(48 * y0), 48, Math.max(1, Math.floor(48 * (y1 - y0)))).data;
-  const b = new Map();
-  for (let i = 0; i < p.length; i += 4) {
-    const r = p[i], g = p[i+1], bl = p[i+2];
-    if (skipBg && ((r > 228 && g > 228 && bl > 228) || p[i+3] < 128)) continue;
-    if (skipBg) { const cx = (i / 4) % 48, cy = Math.floor(i / 4 / 48) + 48 * y0; if (cx < 4 || cx > 43 || cy < 4 || cy > 43) continue; }
-    const k = (r >> 5) << 6 | (g >> 5) << 3 | (bl >> 5), v = b.get(k) || [0,0,0,0];
-    v[0] += r; v[1] += g; v[2] += bl; v[3]++; b.set(k, v);
-  }
-  let best = null; for (const v of b.values()) if (!best || v[3] > best[3]) best = v;
-  if (!best) return '#888888';
-  return '#' + best.slice(0, 3).map(s => Math.round(s / best[3]).toString(16).padStart(2, '0')).join('');
-}
-
-/* ---------- size text parser (same logic the server uses for URLs) ---------- */
-function parseDims(t) {
-  t = ' ' + t.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/[＊*✕]/g, 'x') + ' ';
-  const num = '(\\d+(?:\\.\\d+)?)\\s*(mm|cm|m)?(?![a-z])';
-  const lab = re => { const m = t.match(new RegExp('(?:' + re + ')\\s*[:：=]?\\s*' + num, 'i')); return m ? {v: +m[1], u: m[2]} : null };
-  let W = lab('가로|너비|폭|width|(?<![a-z])W'), D = lab('깊이|세로|depth|(?<![a-z])D'), H = lab('높이|height|(?<![a-z])H'), unit;
-  if (!(W && D && H)) {
-    const m = t.match(new RegExp('[wdh]?\\s*' + num + '\\s*[x×X]\\s*[wdh]?\\s*' + num + '\\s*[x×X]\\s*[wdh]?\\s*' + num, 'i'));
-    if (!m) return null;
-    W = {v: +m[1], u: m[2]}; D = {v: +m[3], u: m[4]}; H = {v: +m[5], u: m[6]};
-  }
-  unit = (H.u || D.u || W.u || (t.match(/\d\s*(mm|cm)(?![a-z])/i) || [])[1] || '').toLowerCase();
-  const max = Math.max(W.v, D.v, H.v);
-  if (!unit) unit = max >= 700 ? 'mm' : max < 10 ? 'm' : 'cm';
-  const f = {mm: .1, cm: 1, m: 100}[unit];
-  const lines = t.split(/\n/).map(s => s.trim()).filter(s => s && !/^https?:/.test(s) && !/\d\s*[x×]\s*\d/.test(s) && s.length < 60);
-  const all = t.toLowerCase();
-  const type = /소파|sofa|카우치/.test(all) ? 'sofa' : /침대|bed|매트리스|프레임/.test(all) ? 'bed' : /책상|desk|데스크/.test(all) ? 'desk'
-    : /식탁|테이블|table/.test(all) ? 'table' : /의자|체어|chair|스툴/.test(all) ? 'chair' : /책장|선반|shelf|랙/.test(all) ? 'shelf'
-    : /수납|서랍|장롱|옷장|캐비닛|cabinet|수납장/.test(all) ? 'cabinet' : 'box';
-  const r = x => Math.round(x * f * 10) / 10;
-  return {w: r(W.v), d: r(D.v), h: r(H.v), unit, type, name: lines[0] || ''};
-}
-
-/* ---------- 3D ---------- */
-if (!window.THREE || !THREE.OrbitControls) { $('loading').textContent = T('3D 엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); throw new Error('three missing') }
-const cv = $('cv'), stage = $('stage');
-const R = new THREE.WebGLRenderer({canvas: cv, antialias: true});
-const lowEnd = matchMedia('(pointer:coarse)').matches;
-R.setPixelRatio(Math.min(devicePixelRatio, lowEnd ? 1.5 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(45, 1, .05, 200);
-const ctl = new THREE.OrbitControls(cam, cv);
-ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI / 2 - .03; ctl.minDistance = .5; ctl.maxDistance = 40;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x6a5a4a, .7));
-const sun = new THREE.DirectionalLight(0xffffff, .55); sun.castShadow = true; sun.shadow.mapSize.set(lowEnd ? 1024 : 2048, lowEnd ? 1024 : 2048); sun.shadow.bias = -.0005; scene.add(sun);
-// selection outline (child of the selected item) and rotate handle at its corner
-let selLine = null;
-const handle = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d');
-  x.fillStyle = '#1240e0'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill();
-  x.strokeStyle = '#fff'; x.lineWidth = 10; x.beginPath(); x.arc(64, 64, 30, -2.6, 1.6); x.stroke();
-  x.fillStyle = '#fff'; x.beginPath(); x.moveTo(64 + 30 * Math.cos(1.6) - 16, 64 + 30 * Math.sin(1.6) + 2); x.lineTo(64 + 30 * Math.cos(1.6) + 14, 64 + 30 * Math.sin(1.6) - 14); x.lineTo(64 + 30 * Math.cos(1.6) + 14, 64 + 30 * Math.sin(1.6) + 18); x.fill();
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), depthTest: false}));
-  s.renderOrder = 10; s.visible = false; scene.add(s); return s;
-})();
-const tmpV = new THREE.Vector3();
-function updHandle() {
-  const it = sel && find(sel), g = it && G.get(it.id);
-  if (!g) { handle.visible = false; return }
-  g.updateMatrixWorld(true);
-  handle.position.copy(g.localToWorld(tmpV.set(it.w / 200 + .12, it.h / 100 + .05, it.d / 200 + .12)));
-  const k = Math.max(.16, Math.min(.35, cam.position.distanceTo(handle.position) * .045));
-  handle.scale.set(k, k, 1); handle.visible = true;
-}
-const loader = new THREE.TextureLoader();
-// render only when something changed: saves battery on phones
-let dirty = true; const req = () => { dirty = true };
-const tex = url => loader.load(url, req);
-let roomG = null;
-
-function dispose(o) { o.traverse(n => { n.geometry && n.geometry.dispose(); const m = n.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map && x.map.dispose(); x.dispose() }) }) }
-function label(text, sc = 1) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-  const x = c.getContext('2d'); x.fillStyle = 'rgba(18,64,224,.92)';
-  x.font = 'bold 58px "Space Grotesk","Noto Sans KR",sans-serif'; const w = Math.min(500, x.measureText(text).width + 48);
-  x.beginPath(); x.roundRect ? x.roundRect((512 - w) / 2, 14, w, 100, 50) : x.rect((512 - w) / 2, 14, w, 100); x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 66);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), depthTest: false}));
-  s.scale.set(.8 * sc, .2 * sc, 1); s.renderOrder = 5; return s;
-}
-function buildRoom() {
-  if (roomG) { scene.remove(roomG); dispose(roomG) }
-  roomG = new THREE.Group();
-  const {w, d, h} = S.room, W = w / 100, D = d / 100, H = h / 100, m = Math.max(W, D);
-  scene.background = new THREE.Color(getComputedStyle(stage).backgroundColor);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({color: S.room.floor, roughness: .9}));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; roomG.add(floor);
-  const pts = [];
-  for (let x = -W / 2 + .5; x < W / 2 - .01; x += .5) pts.push(x, .002, -D / 2, x, .002, D / 2);
-  for (let z = -D / 2 + .5; z < D / 2 - .01; z += .5) pts.push(-W / 2, .002, z, W / 2, .002, z);
-  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  roomG.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({color: 0x000000, transparent: true, opacity: .12})));
-  const wm = new THREE.MeshStandardMaterial({color: S.room.wall, roughness: .95});
-  const wall = (gw, x, z, ry, mat) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(gw, H), mat); p.position.set(x, H / 2, z); p.rotation.y = ry; p.receiveShadow = true; roomG.add(p) };
-  let back = wm;
-  if (S.room.photo && S.room.showPhoto) back = new THREE.MeshStandardMaterial({map: tex(S.room.photo), roughness: .95});
-  wall(W, 0, -D / 2, 0, back); wall(W, 0, D / 2, Math.PI, wm); wall(D, -W / 2, 0, Math.PI / 2, wm); wall(D, W / 2, 0, -Math.PI / 2, wm);
-  const ed = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W, H, D)), new THREE.LineBasicMaterial({color: 0x1240e0, transparent: true, opacity: .35}));
-  ed.position.y = H / 2; roomG.add(ed);
-  const a = label(T('가로') + ' ' + w + 'cm'); a.position.set(0, .05, D / 2 + .3); roomG.add(a);
-  const b = label(T('세로') + ' ' + d + 'cm'); b.position.set(W / 2 + .45, .05, 0); roomG.add(b);
-  const c = label(T('높이') + ' ' + h + 'cm'); c.position.set(-W / 2, H + .2, -D / 2); roomG.add(c);
-  scene.add(roomG); req();
-  sun.position.set(m * .6, m * 1.5 + H, m * .8);
-  const sc = sun.shadow.camera; sc.left = sc.bottom = -m; sc.right = sc.top = m; sc.far = m * 4 + H * 2; sc.updateProjectionMatrix();
-}
-function mk(g, mat, w, h, d, x, y, z) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(Math.max(w, .005), Math.max(h, .005), Math.max(d, .005)), mat);
-  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m;
-}
-function buildItem(it) {
-  const g = new THREE.Group(), W = it.w / 100, D = it.d / 100, H = it.h / 100, col = new THREE.Color(it.color);
-  const M = new THREE.MeshStandardMaterial({color: col, roughness: .8});
-  const dk = new THREE.MeshStandardMaterial({color: col.clone().multiplyScalar(.55), roughness: .7});
-  const lt = new THREE.MeshStandardMaterial({color: 0xf3f0e8, roughness: .95});
-  const mats = [M, dk, lt];
-  let front = M;
-  if (it.img && it.tex && (it.type === 'box' || it.type === 'cabinet')) { front = new THREE.MeshStandardMaterial({map: tex(it.img), roughness: .8}); mats.push(front) }
-  switch (it.type) {
-    case 'sofa': {
-      const sh = Math.min(H * .5, .45), aw = Math.min(W * .1, .2), bd = Math.min(D * .25, .25);
-      mk(g, M, W, sh * .6, D, 0, sh * .3, 0);
-      mk(g, M, W - 2 * aw, sh * .4, D - bd, 0, sh * .8, bd / 2);
-      mk(g, M, W, H, bd, 0, H / 2, -D / 2 + bd / 2);
-      for (const s of [-1, 1]) mk(g, dk, aw, H * .7, D - bd, s * (W / 2 - aw / 2), H * .35, bd / 2);
-      break }
-    case 'bed': {
-      const fh = Math.min(.3, H * .35), mh = Math.min(.24, H * .3), hb = .07;
-      mk(g, M, W, fh, D - hb, 0, fh / 2, hb / 2);
-      mk(g, lt, W * .96, mh, (D - hb) * .97, 0, fh + mh / 2, hb / 2);
-      mk(g, M, W, H, hb, 0, H / 2, -D / 2 + hb / 2);
-      const pw = Math.min(.6, W * .4);
-      for (const s of W > 1.2 ? [-1, 1] : [0]) mk(g, lt, pw, .1, .35, s * W * .24, fh + mh + .05, -D / 2 + hb + .25);
-      break }
-    case 'table': case 'desk': {
-      const t = Math.min(.04, H * .1), lw = Math.min(.05, W * .08);
-      mk(g, M, W, t, D, 0, H - t / 2, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) mk(g, dk, lw, H - t, lw, sx * (W / 2 - lw), (H - t) / 2, sz * (D / 2 - lw));
-      if (it.type === 'desk') mk(g, M, W * .3, H * .35, D * .9, W / 2 - W * .15 - lw * 1.5, H - t - H * .175, 0);
-      break }
-    case 'chair': {
-      const s = Math.min(H * .55, .46), lw = .035;
-      mk(g, M, W, .05, D, 0, s, 0);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) mk(g, dk, lw, s, lw, sx * (W / 2 - lw), s / 2, sz * (D / 2 - lw));
-      mk(g, M, W, H - s, .04, 0, s + (H - s) / 2, -D / 2 + .02);
-      break }
-    case 'shelf': {
-      const n = Math.max(2, Math.round(H / .35)), th = .02;
-      for (const sx of [-1, 1]) mk(g, M, th, H, D, sx * (W / 2 - th / 2), H / 2, 0);
-      mk(g, dk, W, H, .01, 0, H / 2, -D / 2 + .005);
-      for (let i = 0; i <= n; i++) mk(g, M, W - 2 * th, th, D - .01, 0, th / 2 + i * (H - th) / n, .005);
-      break }
-    default: {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [M, M, M, M, front, M]);
-      body.position.y = H / 2; body.castShadow = body.receiveShadow = true; g.add(body);
-      if (it.type === 'cabinet' && front === M) {
-        const n = W > .7 ? 2 : 1;
-        for (let i = 0; i < n; i++) mk(g, dk, .02, Math.min(.18, H * .2), .02, (n === 1 ? W * .35 : (i ? .04 : -.04)), H * .55, D / 2 + .01);
-        if (n === 2) mk(g, dk, .004, H * .96, .004, 0, H / 2, D / 2 + .002);
-      }
-    }
-  }
-  g.traverse(n => { if (n.isMesh) n.userData.item = it.id });
-  g.userData.mats = mats;
-  return g;
-}
-function place(it) { const g = G.get(it.id); g.position.set(it.x / 100, 0, it.z / 100); g.rotation.y = -it.rot * Math.PI / 180; req() }
-function rebuildItem(it) {
-  const old = G.get(it.id); if (old) { scene.remove(old); dispose(old) }
-  const g = buildItem(it); G.set(it.id, g); scene.add(g); place(it);
-}
-function buildAll() { for (const [, g] of G) { scene.remove(g); dispose(g) } G.clear(); S.items.forEach(rebuildItem) }
-// footprint corners in cm, matching the 3D rotation (rotation.y = -rot)
-function corners(it) {
-  const a = -it.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), hw = it.w / 2, hd = it.d / 2;
-  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => [it.x + x * c + z * s, it.z - x * s + z * c]);
-}
-// separating-axis test for two rotated rectangles (0.5 cm tolerance)
-function overlap(p, q) {
-  for (const P of [p, q]) for (let i = 0; i < 2; i++) {
-    const ax = [P[i + 1][1] - P[i][1], P[i][0] - P[i + 1][0]];
-    const pr = Q => Q.map(v => v[0] * ax[0] + v[1] * ax[1]), n = Math.hypot(ax[0], ax[1]);
-    const A = pr(p), B = pr(q);
-    if (Math.max(...A) <= Math.min(...B) + .5 * n || Math.max(...B) <= Math.min(...A) + .5 * n) return false;
-  }
-  return true;
-}
-function check() {
-  const hw = S.room.w / 2, hd = S.room.d / 2, cs = new Map();
-  for (const it of S.items) cs.set(it.id, corners(it));
-  for (const it of S.items) {
-    const p = cs.get(it.id); let st = 'ok';
-    if (p.some(([x, z]) => x < -hw - .5 || x > hw + .5 || z < -hd - .5 || z > hd + .5)) st = 'out';
-    else if (it.h > S.room.h) st = 'tall';
-    else for (const o of S.items) if (o !== it && overlap(p, cs.get(o.id))) { st = 'hit'; break }
-    status.set(it.id, st);
-  }
-  for (const it of S.items) {
-    const st = status.get(it.id), em = st !== 'ok' ? 0x6a0000 : it.id === sel ? 0x0b2470 : 0x000000;
-    G.get(it.id).userData.mats.forEach(m => m.emissive.setHex(em));
-  }
-  chip(); list(); req();
-}
-const ST = {ok: ['배치 가능', 'ok'], out: ['방 밖으로 나감', 'bad'], hit: ['다른 가구와 겹침', 'bad'], tall: ['천장보다 높음', 'bad']};
-function chip() {
-  const c = $('chip'), it = sel && find(sel);
-  if (selLine && selLine.parent !== G.get(sel)) { selLine.parent && selLine.parent.remove(selLine); selLine.geometry.dispose(); selLine = null }
-  if (!it) { c.style.display = 'none'; updHandle(); return }
-  if (!selLine) {
-    selLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(it.w / 100 + .02, it.h / 100 + .02, it.d / 100 + .02)), new THREE.LineBasicMaterial({color: 0x1240e0}));
-    selLine.position.y = it.h / 200; G.get(it.id).add(selLine);
-  }
-  updHandle();
-  const p = corners(it), xs = p.map(v => v[0]), zs = p.map(v => v[1]), hw = S.room.w / 2, hd = S.room.d / 2, cm = Math.round;
-  const st = ST[status.get(it.id) || 'ok'], gap = [cm(Math.min(...xs) + hw), cm(hw - Math.max(...xs)), cm(Math.min(...zs) + hd), cm(hd - Math.max(...zs))];
-  c.innerHTML = `<b>${esc(T(it.name) || T(TYPES[it.type]))}</b> · ${it.w}×${it.d}×${it.h}cm · ${it.rot}° · <span class="${st[1]}">${T(st[0])}</span><br>` +
-  (lang === 'en' ? `Gap to wall: left ${gap[0]} · right ${gap[1]} · back ${gap[2]} · front ${gap[3]} cm` : `벽까지 왼쪽 ${gap[0]} · 오른쪽 ${gap[1]} · 뒤 ${gap[2]} · 앞 ${gap[3]} cm`);
-  c.style.display = 'block';
-}
-function list() {
-  $('cnt').textContent = lang === 'en' ? `${S.items.length} placed` + (S.pro ? ' · subscribed' : '') : `${S.items.length}개 배치됨` + (S.pro ? ' · 구독 중' : '');
-  $('items').innerHTML = S.items.map(it => {
-    const st = ST[status.get(it.id) || 'ok'];
-    const bg = it.img ? `background-image:url(${it.img})` : `background:${esc(it.color)}`;
-    return `<li data-id="${esc(it.id)}" class="${it.id === sel ? 'sel' : ''}"><span class="sw" style="${bg}"></span><span class="tx">${esc(T(it.name) || T(TYPES[it.type]))}<br><span class="small">${it.w}×${it.d}×${it.h}cm</span></span><span class="st ${st[1]}">${T(st[0])}</span></li>`;
-  }).join('') || '<li>' + T('아직 가구가 없어요. 가구 추가 탭에서 넣어 보세요.') + '</li>';
-}
-function select(id) { sel = id; check() }
-function commit() { check(); save() }
-
-/* ---------- views ---------- */
-function view(top) {
-  const W = S.room.w / 100, D = S.room.d / 100, H = S.room.h / 100, m = Math.max(W, D);
-  if (top) { cam.position.set(0, m * 1.35 + H, .001); ctl.target.set(0, 0, 0) }
-  else { cam.position.set(m * .7, m * .95 + H * .6, m * 1.2 + .6); ctl.target.set(0, .3, 0) }
-  ctl.update(); req(); $('v3d').classList.toggle('on', !top); $('vtop').classList.toggle('on', top);
-}
-$('v3d').onclick = () => view(false);
-$('vtop').onclick = () => view(true);
-const rot = dg => { const it = sel && find(sel); if (!it) return toast(T('먼저 가구를 눌러 선택하세요')); it.rot = (it.rot + dg + 360) % 360; place(it); commit() };
-$('rl').onclick = () => rot(-90); $('rr').onclick = () => rot(90);
-function canAdd() { return true }
-function addItem(it) { if (!canAdd()) return false; S.items.push(it); rebuildItem(it); select(it.id); save(); return true }
-$('dup').onclick = () => { const it = sel && find(sel); if (!it) return toast(T('먼저 가구를 눌러 선택하세요')); addItem({...clone(it), id: 'i' + Date.now(), x: it.x + 20, z: it.z + 20}) };
-function delSel() { const it = sel && find(sel); if (!it) return toast(T('먼저 가구를 눌러 선택하세요')); const g = G.get(it.id); scene.remove(g); dispose(g); G.delete(it.id); S.items = S.items.filter(i => i !== it); sel = null; commit(); toast(T('삭제했어요')) }
-$('del').onclick = delSel;
-
-/* ---------- drag on floor ---------- */
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), floorPl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hp = new THREE.Vector3();
-let drag = null, down = null;
-function aim(e) { const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, cam) }
-function hitItem() { const h = ray.intersectObjects([...G.values()], true).find(x => x.object.isMesh); return h ? h.object.userData.item : null }
-stage.addEventListener('pointerdown', e => {
-  if (e.target !== cv || !e.isPrimary) return;
-  aim(e); down = {x: e.clientX, y: e.clientY};
-  if (handle.visible && ray.intersectObject(handle).length && ray.ray.intersectPlane(floorPl, hp)) {
-    const it = find(sel);
-    drag = {it, spin: true, a0: Math.atan2(hp.z - it.z / 100, hp.x - it.x / 100), r0: it.rot, pid: e.pointerId};
-    cv.setPointerCapture(e.pointerId); e.stopPropagation(); e.preventDefault(); return;
-  }
-  const id = hitItem();
-  if (id && ray.ray.intersectPlane(floorPl, hp)) {
-    const it = find(id); select(id);
-    drag = {it, ox: hp.x - it.x / 100, oz: hp.z - it.z / 100, pid: e.pointerId};
-    cv.setPointerCapture(e.pointerId); e.stopPropagation(); e.preventDefault();
-  }
-}, true);
-cv.addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.pid) return;
-  aim(e); if (!ray.ray.intersectPlane(floorPl, hp)) return;
-  if (drag.spin) {
-    const it = drag.it, a = Math.atan2(hp.z - it.z / 100, hp.x - it.x / 100);
-    let r = Math.round(drag.r0 + (a - drag.a0) * 180 / Math.PI);
-    const near = Math.round(r / 45) * 45; if (Math.abs(r - near) <= 4) r = near;   // gentle snap to 0/45/90…
-    it.rot = ((r % 360) + 360) % 360; place(it); check(); return;
-  }
-  const it = drag.it, lim = (S.room.w + S.room.d);
-  it.x = Math.max(-lim, Math.min(lim, Math.round((hp.x - drag.ox) * 100)));
-  it.z = Math.max(-lim, Math.min(lim, Math.round((hp.z - drag.oz) * 100)));
-  place(it); check();
-});
-cv.addEventListener('pointerup', e => {
-  if (drag) { drag = null; save(); return }
-  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) { aim(e); if (!hitItem()) select(null) }
-  down = null;
-});
-addEventListener('keydown', e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !$('modal').hidden) return;
-  const it = sel && find(sel); if (!it) return;
-  const st = e.shiftKey ? 10 : 1, mv = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st]}[e.key];
-  if (mv) { it.x += mv[0]; it.z += mv[1]; place(it); commit(); e.preventDefault() }
-  else if (e.key === 'r' || e.key === 'R') rot(e.shiftKey ? -90 : 90);
-  else if (e.key === 'Delete' || e.key === 'Backspace') delSel();
-});
-
-/* ---------- panel ---------- */
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
-function tab(t) { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t)) }
-const fillTypes = () => { const v = $('ft').value; $('ft').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${T(v)}</option>`).join(''); if (v) $('ft').value = v };
-fillTypes();
-let rt;
-function roomInputs() {
-  const n = (id, lo, hi, d) => { const v = +$(id).value; return v >= lo && v <= hi ? Math.round(v) : d };
-  S.room.w = n('rw', 50, 3000, S.room.w); S.room.d = n('rd', 50, 3000, S.room.d); S.room.h = n('rh', 150, 600, S.room.h);
-  S.room.floor = $('rf').value; S.room.wall = $('rc').value; S.room.showPhoto = $('rshow').checked;
-  clearTimeout(rt); rt = setTimeout(() => { buildRoom(); commit() }, 150);
-}
-['rw', 'rd', 'rh', 'rf', 'rc', 'rshow'].forEach(id => $(id).addEventListener('input', roomInputs));
-$('rp').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    const {url, canvas} = await readImg(f, 1280);
-    S.room.photo = url; S.room.showPhoto = true; $('rpi').src = url;
-    S.room.floor = domColor(canvas, .75, 1); S.room.wall = domColor(canvas, 0, .4);
-    fillRoom(); buildRoom(); commit(); toast(T('사진에서 바닥색과 벽색을 가져왔어요'));
-  } catch (er) { toast(T('사진을 읽지 못했어요')) }
-});
-function fillRoom() { $('rw').value = S.room.w; $('rd').value = S.room.d; $('rh').value = S.room.h; $('rf').value = S.room.floor; $('rc').value = S.room.wall; $('rshow').checked = S.room.showPhoto; if (S.room.photo) $('rpi').src = S.room.photo }
-$('fp').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try { const {url, canvas} = await readImg(f, 512); pendingImg = url; $('fpi').src = url; $('fc').value = domColor(canvas, 0, 1, true) }
-  catch (er) { toast(T('사진을 읽지 못했어요')) }
-});
-$('addBtn').onclick = () => {
-  const w = +$('fw').value, d = +$('fd').value, h = +$('fh').value, m = $('addMsg');
-  if (![w, d, h].every(v => v >= 5 && v <= 1000)) { m.hidden = false; m.className = 'note err'; m.textContent = T('가로, 깊이, 높이를 5~1000cm 사이로 넣어 주세요.'); return }
-  const it = {id: 'i' + Date.now(), name: $('fn').value.trim(), type: $('ft').value, w, d, h, color: $('fc').value, img: pendingImg, tex: $('ftex').checked, x: 0, z: 0, rot: 0};
-  if (addItem(it)) {
-    m.hidden = false; m.className = 'note'; m.textContent = T('방 가운데에 놓았어요. 3D 화면에서 끌어서 옮기고 ↺↻로 돌려 보세요.');
-    pendingImg = null; $('fpi').removeAttribute('src'); $('fp').value = ''; $('fn').value = '';
-  }
-};
-$('urlBtn').onclick = () => {
-  const u = $('uu').value.trim(), t = $('ut').value, m = $('urlMsg'); m.hidden = false; m.className = 'note';
-  if (!t.trim()) { m.className = 'note err'; m.textContent = T(u ? '시제품에서는 주소만으로 쇼핑몰 페이지를 열 수 없어요. 상품 상세정보의 사이즈 글을 아래 칸에 붙여넣어 주세요.' : '상품 주소나 사이즈 글을 넣어 주세요.'); return }
-  const r = parseDims(t);
-  if (!r) { m.className = 'note err'; m.textContent = T('치수를 찾지 못했어요. "W1200 x D600 x H750" 또는 "가로 120 세로 60 높이 75cm" 같은 글이 있는지 확인해 주세요.'); return }
-  $('fw').value = r.w; $('fd').value = r.d; $('fh').value = r.h; $('ft').value = r.type; if (r.name) $('fn').value = r.name;
-  m.innerHTML = `${T('인식했어요')}: <b>${esc(r.name || T(TYPES[r.type]))}</b><br>` + (lang === 'en' ? `W ${r.w} × D ${r.d} × H ${r.h} cm` : `가로 ${r.w} × 깊이 ${r.d} × 높이 ${r.h} cm`) + ` · ${T(TYPES[r.type])} (${T('원래 단위')} ${r.unit})<br><button id="toAdd" class="pri go" type="button">${T('가구 추가 화면으로')}</button>`;
-  $('toAdd').onclick = () => tab('add');
-};
-$('items').onclick = e => { const li = e.target.closest('li[data-id]'); if (li) select(li.dataset.id) };
-let armed = false;
-$('reset').onclick = () => {
-  if (!armed) { armed = true; $('reset').textContent = T('한 번 더 누르면 초기화됩니다'); setTimeout(() => { armed = false; $('reset').textContent = T('전체 초기화') }, 3000); return }
-  armed = false; $('reset').textContent = T('전체 초기화');
-  const pro = S.pro; S = clone(DEF); S.pro = pro; sel = null; fillRoom(); $('rpi').removeAttribute('src'); buildRoom(); buildAll(); view(false); commit();
-};
-function paywall(why) { $('mwhy').textContent = T(why || '무료 버전은 광고와 함께 모든 배치 기능을 쓸 수 있어요.'); $('modal').hidden = false; $('mPro').focus() }
-$('proBtn').onclick = () => paywall(S.pro ? '이미 구독(데모) 중이에요.' : '');
-$('aiBtn').onclick = () => S.pro ? toast(T('정식 앱에서는 사진을 AI 서버로 보내 실물 같은 3D를 만들어요. 시제품에서는 연결되지 않았어요.')) : paywall('AI 실물 3D는 구독자 전용이에요. 월 5개까지 만들 수 있어요.');
-$('langBtn').onclick = () => { lang = lang === 'en' ? 'ko' : 'en'; try { localStorage.setItem('fitroom-lang', lang) } catch (e) {} applyLang() };
-function applyLang() { translateDom(); fillTypes(); proLabel(); $('langBtn').textContent = lang === 'en' ? '한국어' : 'EN'; $('addMsg').hidden = $('urlMsg').hidden = true; if (roomG) { buildRoom(); check() } }
-$('mClose').onclick = () => { $('modal').hidden = true };
-$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').hidden = true };
-$('mPro').onclick = () => { S.pro = true; save(); $('modal').hidden = true; proLabel(); list(); toast(T('구독(데모)이 켜졌어요. 광고가 사라졌어요. 실제 결제는 없습니다.')) };
-function proLabel() { $('proBtn').textContent = T(S.pro ? '구독 중' : '광고 제거'); $('ad').hidden = !!S.pro; stage.classList.toggle('ads', !S.pro) }
-
-/* ---------- boot ---------- */
-function fit() { const r = stage.getBoundingClientRect(); R.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); req() }
-const ro = new ResizeObserver(fit); ro.observe(stage);
-function start(d) {
-  let s = d && d.room ? d : null;
-  if (!s) try { s = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (e) {}
-  S = s && s.room ? s : clone(DEF);
-  window.claude?.hot?.snapshot?.(() => S);
-  fillRoom(); applyLang(); buildRoom(); buildAll(); fit(); view(false); check();
-  $('loading').remove();
-  (function loop() { requestAnimationFrame(loop); if (ctl.update() || dirty) { dirty = false; updHandle(); R.render(scene, cam) } })();
-  document.addEventListener('visibilitychange', req);
-}
-window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
-}
-</script>
+<script src="js/i18n.js"></script>
+<script src="js/parse.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
