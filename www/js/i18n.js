@@ -181,6 +181,7 @@ const EN = {
 "현관문 높이 (cm)": "Front door height (cm)",
 "현관문 폭 (cm)": "Front door width (cm)",
 "현관문과 엘리베이터 크기를 넣으면 가구가 들어올 수 있는지 알려 드려요.": "Enter your front door and elevator sizes to see if furniture can get in.",
+"치수로 본 1차 판정이에요. 문 앞에서 돌릴 공간, 꺾이는 복도, 문틀 두께는 따로 확인해 주세요.": "This is a first check by size only. Check turning space at the door, corridor corners and door frames separately.",
 "확인": "OK",
 "FitRoom 3D · 가구 배치 미리보기": "FitRoom 3D · Furniture layout preview",
 "AI 실물 3D는 구독자 전용이에요. 월 5개까지 만들 수 있어요.": "Lifelike AI 3D is for subscribers, up to 5 a month.",
